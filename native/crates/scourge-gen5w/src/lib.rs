@@ -12,3 +12,4 @@
 
 pub mod bridge;
 pub mod route;
+pub mod vehicle_data;

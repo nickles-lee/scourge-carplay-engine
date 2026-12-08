@@ -150,6 +150,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let identity = identity::load_or_create(&dir.join("identity.json"));
     let pairings = pairings::Pairings::new(dir.join("pairings.json"));
     let helper = livi_cp::helper_sock::HelperSock::new(dir.join("cp-bt.sock"));
+    let vehicle_helper = helper.clone();
     let (_config_tx, config_rx) = watch::channel(stack_config());
     let ctx = livi_cp::stack::StackCtx {
         identity,
@@ -170,6 +171,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         event_count += 1;
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|arg| arg == "--vehicle-poll") {
+        use scourge_gen5w::vehicle_data::{DbusPhevSource, TelemetryAdapter, run};
+        let adapter = TelemetryAdapter::new(handle.clone(), vehicle_helper);
+        tokio::spawn(run(
+            DbusPhevSource::from_session(),
+            adapter,
+            std::time::Duration::from_secs(5),
+        ));
+        println!("vehicle polling enabled (range + outside temperature; WIP)");
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(3600)).await;
+        }
+    }
     if args.iter().any(|arg| arg == "--selftest") {
         let socket = args
             .windows(2)
