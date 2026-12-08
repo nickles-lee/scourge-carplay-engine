@@ -10,6 +10,8 @@ pub mod dongle;
 pub mod in_process;
 pub mod link;
 pub mod mfi;
+#[cfg(target_os = "linux")]
+pub mod oem_mfi;
 #[cfg(feature = "uart-module")]
 pub mod uart_module;
 pub mod wired;

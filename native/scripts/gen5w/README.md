@@ -85,3 +85,23 @@ vehicle status and media metadata when those paths are implemented.
    as the fallback.
 3. Owner-present parked validation: wired video/audio/touch, then calls/Siri,
    guidance, climate readback and vehicle data.
+
+## Linked engine and OEM MFi
+
+The full session skeleton is a separate binary:
+
+```sh
+cd native
+cargo zigbuild --release --locked --target x86_64-unknown-linux-gnu.2.25 \
+  -p scourge-gen5w --bin scourge-engine
+scripts/gen5w/check-glibc.py --max 2.25 \
+  target/x86_64-unknown-linux-gnu/release/scourge-engine
+```
+
+It constructs the real `livi-cp` stack context with inert media and does not
+open USB, AirPlay, audio or the vehicle. The target binary passes at exactly
+`GLIBC_2.25`.
+
+The OEM MFi bridge is a SCOURGE AGPL process. Set
+`LIVI_MFI_OEM=/run/scourge-carplay-mfi/mfi.sock` for `livi-helper`; it then
+uses the hash-gated provider client instead of I2C/files.

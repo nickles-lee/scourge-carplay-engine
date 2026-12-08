@@ -109,6 +109,11 @@ impl Drop for InProcessHelper {
 
 fn chip(start: &HelperStart, host: &Host) -> Option<Box<dyn AuthCoprocessor + Send>> {
     let _ = std::fs::remove_file(&host.sockets.mfi_chip);
+    #[cfg(target_os = "linux")]
+    if let Some(path) = std::env::var_os("LIVI_MFI_OEM") {
+        println!("[helper] using the OEM MFi provider at {}", path.to_string_lossy());
+        return Some(Box::new(crate::oem_mfi::OemCoprocessor::new(path)));
+    }
     if let Some(files) = crate::mfi::open_in(&host.mfi) {
         return Some(Box::new(files));
     }

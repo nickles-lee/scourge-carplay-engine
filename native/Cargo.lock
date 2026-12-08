@@ -7132,9 +7132,11 @@ name = "scourge-gen5w"
 version = "10.6.0"
 dependencies = [
  "livi-core-proto",
+ "livi-cp",
  "livi-helper-stack",
  "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
